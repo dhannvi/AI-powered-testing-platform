@@ -1,0 +1,17 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Mock Insurance QMS</title>
+<style>body{font:16px Arial;background:#eef2f7;padding:40px}.card{max-width:650px;margin:auto;background:white;padding:28px;border-radius:12px}label{display:block;margin:14px 0}input,select{display:block;padding:9px;width:95%;margin-top:5px}button{padding:10px 16px;margin:10px 8px 0 0}#message{color:green;font-weight:bold}</style></head>
+<body><div class="card"><h1>Motor QMS — New Quote</h1>
+<label>Registration number<input aria-label="Registration number" id="reg"></label>
+<label>Business partner number<input aria-label="Business partner number" id="bp"></label>
+<label>Vehicle type<select aria-label="Vehicle type"><option>Motor Car</option><option>Motorcycle</option></select></label>
+<label>Coverage<select aria-label="Coverage"><option>Comprehensive</option><option>Third Party</option></select></label>
+<label>Place of use<select aria-label="Place of use"><option>Johor</option><option>Kuala Lumpur</option></select></label>
+<fieldset><legend>Extensions</legend>
+<label><input type="checkbox" aria-label="Windscreen">Windscreen</label>
+<label><input type="checkbox" aria-label="Special Perils">Special Perils</label>
+<label><input type="checkbox" aria-label="All Drivers">All Drivers</label>
+<label><input type="checkbox" aria-label="Passenger Liability">Passenger Liability</label>
+</fieldset>
+<button onclick="document.getElementById('message').textContent='Details validated'">Validate details</button>
+<button onclick="document.getElementById('message').textContent='Policy issued successfully';document.getElementById('policy-number').textContent='DEMO-MOTOR-'+Date.now().toString().slice(-7)">Issue policy</button>
+<p id="message"></p><p>Policy reference: <strong id="policy-number">—</strong></p></div></body></html>
