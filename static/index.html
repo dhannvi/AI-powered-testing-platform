@@ -1,33 +1,160 @@
+
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Motor Insurance Automation</title>
-<link rel="stylesheet" href="/static/style.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Motor Insurance Automation</title>
+  <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
 <main class="shell">
-  <header><div class="eyebrow">AI + BROWSER AUTOMATION PROTOTYPE</div><h1>Motor Insurance Policy Assistant</h1>
-  <p>Describe a motor insurance request. The prototype extracts key fields and uses Playwright to complete a local demo issuance flow.</p></header>
+
+  <header>
+    <div class="eyebrow">AI + BROWSER AUTOMATION PROTOTYPE</div>
+    <h1>Motor Insurance Policy Assistant</h1>
+    <p>Describe a motor insurance request. The prototype extracts key fields and uses Playwright to complete a local demo issuance flow.</p>
+  </header>
+
+  <!-- Dashboard -->
+  <section class="panel">
+    <div class="section-head">
+      <h2>Execution Dashboard</h2>
+      <button id="refresh-dashboard">Refresh</button>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-card">
+        <span>Total executions</span>
+        <strong id="total-count">0</strong>
+      </div>
+      <div class="stat-card success-card">
+        <span>Successful</span>
+        <strong id="success-count">0</strong>
+      </div>
+      <div class="stat-card failed-card">
+        <span>Failed</span>
+        <strong id="failed-count">0</strong>
+      </div>
+      <div class="stat-card running-card">
+        <span>Running</span>
+        <strong id="running-count">0</strong>
+      </div>
+    </div>
+
+    <h2 class="history-heading">Recent executions</h2>
+
+    <div class="filter-controls">
+      <input
+        type="search"
+        id="execution-search"
+        placeholder="Search registration or policy number..."
+      >
+
+      <select id="status-filter">
+        <option value="all">All statuses</option>
+        <option value="success">Successful</option>
+        <option value="failed">Failed</option>
+        <option value="running">Running</option>
+      </select>
+    </div>
+
+
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>Registration</th>
+            <th>Coverage</th>
+            <th>Policy number</th>
+            <th>Status</th>
+            <th>Date</th>
+            <th>Details</th>
+          </tr>
+        </thead>
+        <tbody id="execution-list">
+          <tr>
+            <td colspan="6">Loading executions...</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="execution-detail">
+      <h2>Execution details</h2>
+      <pre id="execution-detail">Select an execution to view its details.</pre>
+    </div>
+  </section>
+
+  <!-- Prompt -->
   <section class="panel">
     <label for="prompt">Natural-language request</label>
-    <textarea id="prompt" rows="4" placeholder="Example: Issue a comprehensive motor car policy for registration ABC1234, BP number 10004567, all extensions, place of use Johor."></textarea>
-    <div class="actions"><button id="parse">Parse request</button><span id="status"></span></div>
-  </section>
-  <section class="panel">
-    <div class="section-head"><h2>Extracted details</h2><span class="tag">Editable JSON fields</span></div>
-    <div class="fields">
-      <label>Registration number<input id="registration_number"></label>
-      <label>Business partner number<input id="business_partner_number"></label>
-      <label>Vehicle type<select id="vehicle_type"><option>Motor Car</option><option>Motorcycle</option></select></label>
-      <label>Coverage<select id="coverage"><option>Comprehensive</option><option>Third Party</option></select></label>
-      <label>Place of use<select id="place_of_use"><option value="Johor">Johor</option><option value="Kuala Lumpur">Kuala Lumpur</option></select></label>
-      <label>Extensions (comma-separated)<input id="extensions" placeholder="Windscreen, Special Perils"></label>
+    <textarea id="prompt" rows="4"
+      placeholder="Example: Issue a comprehensive motor car policy for registration ABC1234, BP number 10004567, all extensions, place of use Johor."></textarea>
+
+    <div class="actions">
+      <button id="parse">Parse request</button>
+      <span id="status"></span>
     </div>
+  </section>
+
+  <!-- Extracted details -->
+  <section class="panel">
+    <div class="section-head">
+      <h2>Extracted details</h2>
+      <span class="tag">Editable JSON fields</span>
+    </div>
+
+    <div class="fields">
+      <label>Registration number
+        <input id="registration_number">
+      </label>
+
+      <label>Business partner number
+        <input id="business_partner_number">
+      </label>
+
+      <label>Vehicle type
+        <select id="vehicle_type">
+          <option>Motor Car</option>
+          <option>Motorcycle</option>
+        </select>
+      </label>
+
+      <label>Coverage
+        <select id="coverage">
+          <option>Comprehensive</option>
+          <option>Third Party</option>
+        </select>
+      </label>
+
+      <label>Place of use
+        <select id="place_of_use">
+          <option value="Johor">Johor</option>
+          <option value="Kuala Lumpur">Kuala Lumpur</option>
+        </select>
+      </label>
+
+      <label>Extensions (comma-separated)
+        <input id="extensions" placeholder="Windscreen, Special Perils">
+      </label>
+    </div>
+
     <button id="issue" class="primary">Run browser automation</button>
   </section>
-  <section class="panel result"><h2>Execution result</h2><pre id="result">Waiting for a request…</pre></section>
-  <footer>Demo only — uses a simulated local portal, not a live insurer system.</footer>
+
+  <!-- Result -->
+  <section class="panel result">
+    <h2>Execution result</h2>
+    <pre id="result">Waiting for a request...</pre>
+  </section>
+
+  <footer>
+    Demo only — uses a simulated local portal, not a live insurer system.
+  </footer>
+
 </main>
+
 <script src="/static/main.js"></script>
-</body></html>
+</body>
+</html>

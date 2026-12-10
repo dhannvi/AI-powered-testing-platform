@@ -1,1 +1,130 @@
 *{box-sizing:border-box}body{margin:0;background:#f4f6fa;color:#182230;font:15px/1.5 Inter,Segoe UI,Arial,sans-serif}.shell{max-width:900px;margin:42px auto;padding:0 20px}header{margin-bottom:26px}.eyebrow{font-size:11px;letter-spacing:2px;color:#52657d;font-weight:700}h1{font-size:32px;margin:8px 0}header p{color:#526173;max-width:720px}.panel{background:white;border:1px solid #e1e7ef;border-radius:14px;padding:22px;margin:16px 0;box-shadow:0 5px 18px #1b35500a}label{display:block;font-weight:600;color:#344256}textarea,input,select{width:100%;margin-top:7px;border:1px solid #cbd5e1;border-radius:8px;padding:11px;font:inherit;background:white}textarea{resize:vertical}.actions,.section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px}.fields{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:18px 0}button{border:0;border-radius:8px;padding:11px 16px;background:#e8edf5;color:#182230;font-weight:700;cursor:pointer}button.primary,#parse{background:#173e70;color:white}.tag{font-size:12px;color:#526173;background:#eef2f7;padding:5px 9px;border-radius:20px}h2{font-size:18px;margin:0}.result pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#101b2b;color:#dce8f7;padding:16px;border-radius:9px;min-height:70px}footer{text-align:center;color:#68778b;font-size:12px;margin:24px 0}@media(max-width:600px){.fields{grid-template-columns:1fr}h1{font-size:26px}}
+
+/* Execution dashboard */
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin: 20px 0;
+}
+
+.stat-card {
+  background: #f4f6fa;
+  border: 1px solid #e1e7ef;
+  border-radius: 10px;
+  padding: 16px;
+}
+
+.stat-card span {
+  display: block;
+  color: #526173;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.stat-card strong {
+  display: block;
+  font-size: 27px;
+  margin-top: 5px;
+}
+
+.success-card strong {
+  color: #16804a;
+}
+
+.failed-card strong {
+  color: #c0392b;
+}
+
+.running-card strong {
+  color: #b7791f;
+}
+
+.history-heading {
+  margin: 24px 0 12px;
+}
+
+.table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  text-align: left;
+}
+
+th, td {
+  padding: 12px 10px;
+  border-bottom: 1px solid #e1e7ef;
+  white-space: nowrap;
+}
+
+th {
+  color: #526173;
+  background: #f7f9fc;
+}
+
+.status-label {
+  font-weight: 700;
+  text-transform: capitalize;
+}
+
+.status-success {
+  color: #16804a;
+}
+
+.status-failed {
+  color: #c0392b;
+}
+
+.status-running {
+  color: #b7791f;
+}
+
+.view-details {
+  padding: 7px 10px;
+  font-size: 12px;
+}
+
+.execution-detail {
+  margin-top: 22px;
+}
+
+.execution-detail pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background: #101b2b;
+  color: #dce8f7;
+  padding: 16px;
+  border-radius: 9px;
+  min-height: 60px;
+}
+
+@media (max-width: 650px) {
+  .stats-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+/* Execution search and filters */
+
+.filter-controls {
+  display: grid;
+  grid-template-columns: 1fr 180px;
+  gap: 12px;
+  margin: 14px 0;
+}
+
+.filter-controls input,
+.filter-controls select {
+  margin-top: 0;
+}
+
+@media (max-width: 600px) {
+  .filter-controls {
+    grid-template-columns: 1fr;
+  }
+}

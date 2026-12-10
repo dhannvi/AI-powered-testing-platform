@@ -1,23 +1,69 @@
 import json, os, re, uuid
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import HTMLResponse, FileResponse
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from playwright.async_api import async_playwright, TimeoutError as PlaywrightTimeoutError
-
+from database import (
+    init_db,
+    create_execution,
+    update_execution,
+    get_all_executions,
+    get_execution
+)
 
 
 BASE = Path(__file__).parent
 app = FastAPI(title="Motor Insurance Automation Prototype")
 app.mount("/static", StaticFiles(directory=BASE / "static"), name="static")
+@app.on_event("startup")
+def startup():
+    init_db()
 
 class ParseRequest(BaseModel):
-    prompt: str
+    prompt: str = Field(
+        ...,
+        min_length=5,
+        max_length=1000
+    )
+
+class PolicyDetails(BaseModel):
+    registration_number: str = Field(
+        ...,
+        min_length=1,
+        max_length=20
+    )
+
+    business_partner_number: str = Field(
+        default="",
+        max_length=20
+    )
+
+    vehicle_type: Literal["Motor Car", "Motorcycle"]
+
+    coverage: Literal["Comprehensive", "Third Party"]
+
+    place_of_use: Literal["Johor", "Kuala Lumpur"]
+
+    extensions: list[
+        Literal[
+            "Windscreen",
+            "Special Perils",
+            "All Drivers",
+            "Passenger Liability"
+        ]
+    ] = Field(default_factory=list)
+
 
 class IssueRequest(BaseModel):
-    details: dict[str, Any]
+    prompt: str = Field(
+        ...,
+        min_length=5,
+        max_length=1000
+    )
+    details: PolicyDetails
 
 def extract_details(prompt: str) -> dict:
     """Rule-based local parser; no API key required. OpenAI can be added later."""
@@ -58,31 +104,109 @@ def parse(req: ParseRequest):
     return extract_details(req.prompt)
 
 
+
 @app.post("/api/issue")
 async def issue(req: IssueRequest):
-    details = req.details
 
-    required = ["registration_number", "coverage"]
-    missing = [k for k in required if not details.get(k)]
-
-    if missing:
-        raise HTTPException(
-            400,
-            f"Missing required fields: {', '.join(missing)}"
-        )
-
+    details = req.details.model_dump()
     request_id = str(uuid.uuid4())[:8]
 
-    result = await run_browser_automation(details, request_id)
+    # Save the original request before starting automation.
+    create_execution(
+        request_id,
+        req.prompt,
+        details
+    )
 
-    return {"request_id": request_id, **result}
 
+    # Mark the execution as running.
+    update_execution(
+        request_id,
+        status="running"
+    )
+
+    try:
+        result = await run_browser_automation(
+            details,
+            request_id
+        )
+
+        # Save the successful result.
+        update_execution(
+            request_id,
+            status="success",
+            policy_number=result.get("policy_number"),
+            message=result.get("message")
+        )
+
+        return {
+            "request_id": request_id,
+            **result
+        }
+
+    except Exception as exc:
+
+        # Save the failed execution.
+        update_execution(
+            request_id,
+            status="failed",
+            error=str(exc),
+            message="Automation failed."
+        )
+
+        raise HTTPException(
+            status_code=500,
+            detail=f"Automation failed. Request ID: {request_id}"
+        )
+
+@app.get("/api/executions")
+def execution_history():
+    return get_all_executions()
+
+
+@app.get("/api/dashboard/summary")
+def dashboard_summary():
+    executions = get_all_executions()
+
+    total = len(executions)
+    successful = sum(
+        1 for item in executions if item["status"] == "success"
+    )
+    failed = sum(
+        1 for item in executions if item["status"] == "failed"
+    )
+    running = sum(
+        1 for item in executions if item["status"] == "running"
+    )
+
+    return {
+        "total": total,
+        "successful": successful,
+        "failed": failed,
+        "running": running
+    }
+
+@app.get("/api/executions/{execution_id}")
+def execution_detail(execution_id: str):
+
+    execution = get_execution(execution_id)
+
+    if not execution:
+        raise HTTPException(
+            status_code=404,
+            detail="Execution not found"
+        )
+
+    return execution
 
 async def run_browser_automation(details: dict, request_id: str):
 
     async with async_playwright() as p:
 
-        browser = await p.chromium.launch(headless=True)
+        browser = await p.chromium.launch(
+            headless=False,
+            slow_mo=500
+        )
 
         page = await browser.new_page()
 
